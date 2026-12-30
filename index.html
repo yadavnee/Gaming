@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Yadavnee Gaming Studio — Classic playable Snake, 2048 Puzzle, and Tic-Tac-Toe built in vanilla HTML5 Canvas and JavaScript by Neeraj Yadav.">
+<meta name="author" content="Neeraj Yadav">
+<title>Gaming Studio — Classic Browser Arcade by Neeraj Yadav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#111217;--surface:#16181F;--card:#1B1D24;--border:#2C303C;
+  --gold:#F2C811;--teal:#01B8AA;--sky:#38BDF8;--coral:#FD625E;
+  --text:#F1F5F9;--muted:#94A3B8;
+  --fh:'Outfit','Segoe UI',sans-serif;--fb:'Inter','Segoe UI',sans-serif;--fm:'JetBrains Mono','Consolas',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.55;min-height:100vh}
+.container{max-width:1160px;margin:0 auto;padding:0 24px}
+header{background:rgba(17,18,23,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
+.nav{height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--fh);font-size:19px;font-weight:800;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand span{color:var(--gold)}
+.nav-links{display:flex;gap:18px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+.nav-links a:hover{color:var(--gold)}
+.hero{padding:52px 0 36px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,#111217 0%,#16181F 100%)}
+.eyebrow{font-family:var(--fm);font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:1.4px;margin-bottom:10px}
+h1{font-family:var(--fh);font-size:clamp(30px,4.5vw,46px);font-weight:800;margin-bottom:12px}
+h1 span{color:var(--gold)}
+.sub{color:var(--muted);max-width:600px;font-size:15px}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:28px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.kpi b{font-family:var(--fm);font-size:24px;color:var(--gold);display:block}
+.kpi.teal b{color:var(--teal)}
+.kpi.sky b{color:var(--sky)}
+.kpi small{color:var(--muted);font-size:12px}
+main{padding:44px 0 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.p-head{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.p-title{font-family:var(--fh);font-size:16px;font-weight:700}
+.tag{font-family:var(--fm);font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid var(--border);color:var(--sky)}
+.p-body{padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px;flex:1}
+.btn{padding:8px 16px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--fh);font-size:13px;font-weight:700;cursor:pointer;transition:0.2s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn-gold{background:var(--gold);color:#111217;border-color:var(--gold)}
+.btn-gold:hover{background:#ffd72e;color:#111217}
+.p-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);font-family:var(--fm);font-size:12px;color:var(--muted)}
+.p-foot strong{color:var(--gold)}
+canvas{background:#111217;border:1px solid var(--border);border-radius:8px;max-width:100%;height:auto}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);gap:6px;margin-top:4px}
+.dpad button{height:38px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;cursor:pointer}
+.dpad button:hover{border-color:var(--teal);color:var(--teal)}
+/* 2048 Grid */
+.g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:272px;background:#111217;border:1px solid var(--border);padding:8px;border-radius:8px}
+.tile{height:58px;border-radius:6px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-weight:700;font-size:18px;color:var(--text)}
+.tile[data-v="2"]{background:#1e293b;color:#38bdf8}.tile[data-v="4"]{background:#163038;color:#01B8AA}
+.tile[data-v="8"]{background:#3b3112;color:#F2C811}.tile[data-v="16"]{background:#4a2511;color:#fb923c}
+.tile[data-v="32"]{background:#4c1d24;color:#FD625E}.tile[data-v="64"]{background:#3b0764;color:#e879f9}
+.tile[data-v="128"],.tile[data-v="256"],.tile[data-v="512"],.tile[data-v="1024"],.tile[data-v="2048"]{background:var(--gold);color:#111217}
+/* Tic-Tac-Toe */
+.ttt{display:grid;grid-template-columns:repeat(3,82px);gap:8px;margin:8px 0}
+.cell{height:82px;border-radius:8px;background:#111217;border:1px solid var(--border);font-family:var(--fh);font-size:28px;font-weight:800;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cell:hover{border-color:var(--gold)}
+.cell.x{color:var(--gold)}.cell.o{color:var(--teal)}
+footer{background:#0D0E12;border-top:1px solid var(--border);padding:28px 0;font-size:13px;color:var(--muted)}
+.f-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center}
+.f-links{display:flex;gap:16px;flex-wrap:wrap}
+.f-links a{color:var(--sky);text-decoration:none}
+.f-links a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="#" class="brand">YADAVNEE <span>GAMING</span></a>
+    <nav class="nav-links">
+      <a href="#arcade">Games</a>
+      <a href="https://yadavnee.github.io/game/" target="_blank" rel="noopener">Nexus Hub</a>
+      <a href="https://github.com/yadavnee/Gaming" target="_blank" rel="noopener">GitHub Repo</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow">HTML5 Canvas · Vanilla JavaScript · Zero Dependencies</div>
+    <h1>Classic Browser <span>Arcade</span></h1>
+    <p class="sub">Three fast, zero-dependency browser games — Snake, 2048 Sliding Puzzle, and Smart Tic-Tac-Toe — with persistent best scores built by Neeraj Yadav.</p>
+    <div class="kpi-strip">
+      <div class="kpi"><b id="best-snake">0</b><small>Best Snake Score</small></div>
+      <div class="kpi teal"><b id="best-2048">0</b><small>Best 2048 Score</small></div>
+      <div class="kpi sky"><b id="wins-ttt">0</b><small>Tic-Tac-Toe Wins</small></div>
+    </div>
+  </div>
+</section>
+
+<main id="arcade" class="container">
+  <div class="grid">
+    <!-- SNAKE -->
+    <article class="panel">
+      <div class="p-head"><span class="p-title">Snake Arena</span><span class="tag">CANVAS 2D</span></div>
+      <div class="p-body">
+        <canvas id="snake-cv" width="280" height="240" aria-label="Snake game board"></canvas>
+        <div class="dpad" aria-label="Snake direction controls">
+          <span></span><button onclick="setDir(0,-1)" aria-label="Up">&uarr;</button><span></span>
+          <button onclick="setDir(-1,0)" aria-label="Left">&larr;</button>
+          <button onclick="startSnake()" class="btn-gold" title="Restart">Go</button>
+          <button onclick="setDir(1,0)" aria-label="Right">&rarr;</button>
+          <span></span><button onclick="setDir(0,1)" aria-label="Down">&darr;</button><span></span>
+        </div>
+      </div>
+      <div class="p-foot"><span>Score: <strong id="snake-sc">0</strong></span><button class="btn" onclick="startSnake()">Restart Snake</button></div>
+    </article>
+
+    <!-- 2048 -->
+    <article class="panel">
+      <div class="p-head"><span class="p-title">2048 Grid</span><span class="tag">PUZZLE</span></div>
+      <div class="p-body">
+        <div class="g2048" id="g2048"></div>
+        <div class="dpad" aria-label="2048 slide controls">
+          <span></span><button onclick="move2048('up')" aria-label="Slide Up">&uarr;</button><span></span>
+          <button onclick="move2048('left')" aria-label="Slide Left">&larr;</button>
+          <button onclick="init2048()" class="btn-gold" title="New Board">New</button>
+          <button onclick="move2048('right')" aria-label="Slide Right">&rarr;</button>
+          <span></span><button onclick="move2048('down')" aria-label="Slide Down">&darr;</button><span></span>
+        </div>
+      </div>
+      <div class="p-foot"><span>Score: <strong id="sc-2048">0</strong></span><button class="btn" onclick="init2048()">Reset Board</button></div>
+    </article>
+
+    <!-- TIC TAC TOE -->
+    <article class="panel">
+      <div class="p-head"><span class="p-title">Tic-Tac-Toe vs CPU</span><span class="tag">STRATEGY</span></div>
+      <div class="p-body">
+        <div id="ttt-msg" style="font-family:var(--fm);font-size:13px;color:var(--gold)">Your turn (X)</div>
+        <div class="ttt" id="ttt-board"></div>
+        <button class="btn btn-gold" onclick="initTTT()">New Match</button>
+      </div>
+      <div class="p-foot"><span>X = You · O = CPU</span><span>Local Stats Saved</span></div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="container f-row">
+    <span>&copy; 2026 Gaming Studio · Built by Neeraj Yadav (B.Sc. Computer Science, Mumbai)</span>
+    <div class="f-links">
+      <a href="https://github.com/yadavnee" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/neeraj-yadav-a53a84458/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:neerajjyadavv11@gmail.com">neerajjyadavv11@gmail.com</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const store={
+  get(k,d){try{return Number(localStorage.getItem(k)||d)}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,String(v))}catch{}}
+};
+function syncKPI(){
+  document.getElementById('best-snake').textContent=store.get('yg-snake',0);
+  document.getElementById('best-2048').textContent=store.get('yg-2048',0);
+  document.getElementById('wins-ttt').textContent=store.get('yg-ttt',0);
+}
+syncKPI();
+
+// SNAKE
+const cv=document.getElementById('snake-cv'),ctx=cv.getContext('2d'),SZ=20,COLS=14,ROWS=12;
+let snake,dir,food,sScore,sTimer,sAlive;
+function startSnake(){
+  clearInterval(sTimer);
+  snake=[{x:6,y:6},{x:5,y:6},{x:4,y:6}];dir={x:1,y:0};sScore=0;sAlive=true;
+  spawnFood();document.getElementById('snake-sc').textContent='0';
+  sTimer=setInterval(stepSnake,135);renderSnake();
+}
+function spawnFood(){
+  do{food={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}
+  while(snake.some(s=>s.x===food.x&&s.y===food.y));
+}
+function setDir(x,y){if(dir.x===-x&&dir.y===-y)return;dir={x,y}}
+function stepSnake(){
+  if(!sAlive)return;
+  const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(h.x<0||h.y<0||h.x>=COLS||h.y>=ROWS||snake.some(s=>s.x===h.x&&s.y===h.y)){
+    sAlive=false;clearInterval(sTimer);renderSnake();return;
+  }
+  snake.unshift(h);
+  if(h.x===food.x&&h.y===food.y){
+    sScore+=10;document.getElementById('snake-sc').textContent=sScore;
+    if(sScore>store.get('yg-snake',0)){store.set('yg-snake',sScore);syncKPI()}
+    spawnFood();
+  }else snake.pop();
+  renderSnake();
+}
+function renderSnake(){
+  ctx.fillStyle='#111217';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle='#1B1D24';ctx.lineWidth=1;
+  for(let i=0;i<=COLS;i++){ctx.beginPath();ctx.moveTo(i*SZ,0);ctx.lineTo(i*SZ,cv.height);ctx.stroke()}
+  for(let j=0;j<=ROWS;j++){ctx.beginPath();ctx.moveTo(0,j*SZ);ctx.lineTo(cv.width,j*SZ);ctx.stroke()}
+  ctx.fillStyle='#FD625E';ctx.fillRect(food.x*SZ+3,food.y*SZ+3,SZ-6,SZ-6);
+  snake.forEach((s,i)=>{ctx.fillStyle=i===0?'#F2C811':'#01B8AA';ctx.fillRect(s.x*SZ+2,s.y*SZ+2,SZ-4,SZ-4)});
+  if(!sAlive){
+    ctx.fillStyle='rgba(17,18,23,0.82)';ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#F2C811';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+    ctx.fillText('GAME OVER · '+sScore,cv.width/2,cv.height/2);
+  }
+}
+startSnake();
+
+// 2048
+let b2,sc2;
+function init2048(){
+  b2=Array.from({length:4},()=>Array(4).fill(0));sc2=0;addTile();addTile();render2048();
+}
+function addTile(){
+  const e=[];
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!b2[r][c])e.push([r,c]);
+  if(e.length){const[r,c]=e[Math.floor(Math.random()*e.length)];b2[r][c]=Math.random()<.9?2:4}
+}
+function slideRow(row){
+  let a=row.filter(v=>v),moved=false;
+  for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;sc2+=a[i];a[i+1]=0}
+  a=a.filter(v=>v);while(a.length<4)a.push(0);
+  if(a.some((v,i)=>v!==row[i]))moved=true;
+  return{a,moved};
+}
+function move2048(dir){
+  let any=false;
+  for(let i=0;i<4;i++){
+    let line=dir==='left'||dir==='right'?[...b2[i]]:b2.map(r=>r[i]);
+    if(dir==='right'||dir==='down')line.reverse();
+    const {a,moved}=slideRow(line);
+    if(dir==='right'||dir==='down')a.reverse();
+    if(moved)any=true;
+    for(let j=0;j<4;j++){if(dir==='left'||dir==='right')b2[i][j]=a[j];else b2[j][i]=a[j]}
+  }
+  if(any){
+    addTile();
+    if(sc2>store.get('yg-2048',0)){store.set('yg-2048',sc2);syncKPI()}
+    render2048();
+  }
+}
+function render2048(){
+  document.getElementById('sc-2048').textContent=sc2;
+  document.getElementById('g2048').innerHTML=b2.flat().map(v=>`<div class="tile" data-v="${v}">${v||''}</div>`).join('');
+}
+init2048();
+
+// TIC TAC TOE
+let ttt,tttDone;
+const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function winFor(p){return WINS.some(([a,b,c])=>ttt[a]===p&&ttt[b]===p&&ttt[c]===p)}
+function initTTT(){ttt=Array(9).fill('');tttDone=false;document.getElementById('ttt-msg').textContent='Your turn (X)';renderTTT()}
+function renderTTT(){
+  document.getElementById('ttt-board').innerHTML=ttt.map((v,i)=>`<button class="cell ${v.toLowerCase()}" onclick="playTTT(${i})">${v}</button>`).join('');
+}
+function playTTT(i){
+  if(tttDone||ttt[i])return;
+  ttt[i]='X';renderTTT();
+  if(winFor('X')){tttDone=true;document.getElementById('ttt-msg').textContent='You Win!';store.set('yg-ttt',store.get('yg-ttt',0)+1);syncKPI();return}
+  if(ttt.every(Boolean)){tttDone=true;document.getElementById('ttt-msg').textContent='Draw Match';return}
+  const empty=ttt.map((v,idx)=>v?'':idx).filter(v=>v!=='');
+  const pick=empty.find(idx=>{ttt[idx]='O';const w=winFor('O');ttt[idx]='';return w})
+    ??empty.find(idx=>{ttt[idx]='X';const w=winFor('X');ttt[idx]='';return w})
+    ??(empty.includes(4)?4:empty[Math.floor(Math.random()*empty.length)]);
+  ttt[pick]='O';renderTTT();
+  if(winFor('O')){tttDone=true;document.getElementById('ttt-msg').textContent='CPU Wins';return}
+  if(ttt.every(Boolean)){tttDone=true;document.getElementById('ttt-msg').textContent='Draw Match'}
+}
+initTTT();
+</script>
+</body>
+</html>
